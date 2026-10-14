@@ -30,6 +30,9 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
+// Enable 'trust proxy' for reverse proxies (Google Cloud Run / Load Balancer)
+app.set('trust proxy', 1);
+
 // Security: Disable X-Powered-By header to prevent server fingerprinting
 app.disable('x-powered-by');
 
@@ -48,6 +51,11 @@ const apiRateLimiter = rateLimit({
   max: 200, // Max 200 requests per windowMs per IP
   standardHeaders: true,
   legacyHeaders: false,
+  validate: {
+    trustProxy: false,
+    xForwardedForHeader: false,
+    default: false,
+  },
   message: { error: 'Too many requests from this IP, please try again after 15 minutes.' },
   handler: (req, res, _next, options) => {
     logSecurityAudit(null, 'RATE_LIMIT_EXCEEDED_API', req.ip, `Path: ${req.path}`);
@@ -61,6 +69,11 @@ const authRateLimiter = rateLimit({
   max: 20, // Max 20 login/signup attempts per 15 minutes
   standardHeaders: true,
   legacyHeaders: false,
+  validate: {
+    trustProxy: false,
+    xForwardedForHeader: false,
+    default: false,
+  },
   message: { error: 'Too many authentication attempts. Please wait 15 minutes before trying again.' },
   handler: (req, res, _next, options) => {
     logSecurityAudit(null, 'RATE_LIMIT_EXCEEDED_AUTH', req.ip, `Path: ${req.path}`);
@@ -74,6 +87,11 @@ const otpRateLimiter = rateLimit({
   max: 8, // Max 8 OTP requests per 10 minutes per IP
   standardHeaders: true,
   legacyHeaders: false,
+  validate: {
+    trustProxy: false,
+    xForwardedForHeader: false,
+    default: false,
+  },
   message: { error: 'Too many OTP requests. Please wait 10 minutes before requesting another code.' },
   handler: (req, res, _next, options) => {
     logSecurityAudit(null, 'RATE_LIMIT_EXCEEDED_OTP', req.ip, `Target: ${req.body?.target || 'unknown'}`);
