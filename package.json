@@ -8,7 +8,8 @@
     "build": "tsc && vite build",
     "lint": "tsc --noEmit",
     "start": "tsx server.ts",
-    "preview": "vite preview --port 3000"
+    "preview": "vite preview --port 3000",
+    "build:demo": "tsc && vite build --mode demo --base ./ --outDir dist-demo"
   },
   "dependencies": {
     "@google/genai": "^2.24.0",

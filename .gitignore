@@ -88,3 +88,4 @@ ehthumbs.db
 *.njsproj
 *.sln
 *.sw?
+dist-demo/

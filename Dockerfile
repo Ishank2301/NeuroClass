@@ -6,16 +6,16 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Copy dependency manifests
-COPY package.json ./
+COPY package.json package-lock.json ./
 
 # Install dependencies cleanly
-RUN npm install
+RUN npm ci
 
 # Copy application source code
 COPY . .
 
 # Build production bundle
-RUN npm run build
+RUN npm run build:demo
 
 # Stage 2: Serve with lightweight Nginx web server
 FROM nginx:alpine
@@ -57,7 +57,7 @@ server {
 EOF
 
 # Copy built static files from builder stage
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/dist-demo /usr/share/nginx/html
 
 # Expose production port
 EXPOSE 3000

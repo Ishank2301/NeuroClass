@@ -15,35 +15,20 @@ export const AugmentationLab: React.FC = () => {
   const augmentedCanvasRef = useRef<HTMLCanvasElement>(null);
   const histogramCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Render original 224x224 resized tensor
+  // Invalidate pending decodes when a slider or source changes.
   useEffect(() => {
-    const oCanvas = originalCanvasRef.current;
-    if (!oCanvas) return;
-    const ctx = oCanvas.getContext('2d');
-    if (!ctx) return;
-
+    const canvas = originalCanvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!ctx || !canvas) return;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = selectedScan.imageUrl;
     img.onload = () => {
-      oCanvas.width = 224;
-      oCanvas.height = 224;
       ctx.clearRect(0, 0, 224, 224);
       ctx.drawImage(img, 0, 0, 224, 224);
-
       renderAugmentedView(img);
     };
-  }, [selectedScan]);
-
-  // Recompute augmented pipeline
-  useEffect(() => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.src = selectedScan.imageUrl;
-    img.onload = () => {
-      renderAugmentedView(img);
-    };
-  }, [rotation, zoom, flipH, flipV, brightness, noise]);
+    return () => { img.onload = null; };
+  }, [selectedScan, rotation, zoom, flipH, flipV, brightness, noise]);
 
   const renderAugmentedView = (img: HTMLImageElement) => {
     const aCanvas = augmentedCanvasRef.current;
@@ -72,7 +57,7 @@ export const AugmentationLab: React.FC = () => {
     ctx.drawImage(img, 0, 0, 224, 224);
     ctx.restore();
 
-    // Pixel level adjustments: brightness & Gaussian noise
+    // Pixel level adjustments: brightness & uniform noise
     const imgData = ctx.getImageData(0, 0, 224, 224);
     const data = imgData.data;
     const histogram = new Array(256).fill(0);
@@ -131,7 +116,7 @@ export const AugmentationLab: React.FC = () => {
       {/* Header */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-mono font-semibold border border-cyan-500/30">
               DATA PREPROCESSING & AUGMENTATION PIPELINE
             </span>
@@ -143,7 +128,7 @@ export const AugmentationLab: React.FC = () => {
             Data Augmentation & Robustness Lab
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
-            Simulate real-time Keras/TensorFlow data augmentation transforms (`ImageDataGenerator` / `tf.keras.layers.RandomFlip`) applied during training to prevent overfitting and improve generalization across clinical imaging centers.
+            Use the controls to rotate, scale, brighten and flip the input. Compare the preview with the original and watch how the histogram changes.
           </p>
         </div>
 
@@ -159,14 +144,14 @@ export const AugmentationLab: React.FC = () => {
       {/* Main Grid: Visual Pipeline + Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Dual Visualizer (7 cols) */}
-        <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+        <div className="lg:col-span-7 min-w-0 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <Eye className="h-4 w-4 text-cyan-400" />
               Preprocessed Input vs Augmented Mini-Batch Tensor
             </h3>
             <span className="text-xs font-mono text-cyan-400">
-              Normalization: [0, 1] Rescaling
+              8-bit RGB
             </span>
           </div>
 
@@ -224,15 +209,15 @@ export const AugmentationLab: React.FC = () => {
             </div>
             <canvas ref={histogramCanvasRef} className="w-full h-16 rounded" />
             <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-              <span>0 (Air / CSF)</span>
-              <span>128 (Brain Parenchyma)</span>
-              <span>255 (Cortical Bone / Gadolinium)</span>
+              <span>0 (Dark)</span>
+              <span>128 (Midtone)</span>
+              <span>255 (Light)</span>
             </div>
           </div>
         </div>
 
         {/* Right: Interactive Pipeline Controls (5 cols) */}
-        <div className="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div className="lg:col-span-5 min-w-0 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
           <div className="pb-3 border-b border-slate-800 flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <Sliders className="h-4 w-4 text-cyan-400" />
@@ -246,15 +231,16 @@ export const AugmentationLab: React.FC = () => {
           {/* Sample scan selector */}
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-slate-300 block">
-              Source Clinical Scan:
+              Synthetic source image
             </label>
             <select
+              aria-label="Synthetic source image"
               value={selectedScan.id}
               onChange={(e) => {
                 const s = SAMPLE_SCANS.find((x) => x.id === e.target.value);
                 if (s) setSelectedScan(s);
               }}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+              className="w-full min-w-0 max-w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
             >
               {SAMPLE_SCANS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -269,7 +255,7 @@ export const AugmentationLab: React.FC = () => {
             {/* Rotation */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-mono">
-                <span className="text-slate-300">Random Rotation:</span>
+                <span className="text-slate-300">Rotation</span>
                 <span className="text-cyan-400 font-bold">{rotation}°</span>
               </div>
               <input
@@ -277,6 +263,7 @@ export const AugmentationLab: React.FC = () => {
                 min="-45"
                 max="45"
                 step="5"
+                aria-label="Rotation"
                 value={rotation}
                 onChange={(e) => setRotation(parseInt(e.target.value))}
                 className="w-full accent-cyan-500 cursor-pointer"
@@ -294,6 +281,7 @@ export const AugmentationLab: React.FC = () => {
                 min="0.8"
                 max="1.4"
                 step="0.05"
+                aria-label="Zoom"
                 value={zoom}
                 onChange={(e) => setZoom(parseFloat(e.target.value))}
                 className="w-full accent-cyan-500 cursor-pointer"
@@ -303,7 +291,7 @@ export const AugmentationLab: React.FC = () => {
             {/* Brightness Shift */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-mono">
-                <span className="text-slate-300">Brightness / Contrast Shift:</span>
+                <span className="text-slate-300">Brightness</span>
                 <span className="text-cyan-400 font-bold">{brightness}</span>
               </div>
               <input
@@ -311,23 +299,25 @@ export const AugmentationLab: React.FC = () => {
                 min="-30"
                 max="30"
                 step="5"
+                aria-label="Brightness"
                 value={brightness}
                 onChange={(e) => setBrightness(parseInt(e.target.value))}
                 className="w-full accent-cyan-500 cursor-pointer"
               />
             </div>
 
-            {/* Gaussian Noise Simulation */}
+            {/* Uniform noise simulation */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-mono">
-                <span className="text-slate-300">Rician / Gaussian Noise:</span>
-                <span className="text-cyan-400 font-bold">{noise}%</span>
+                <span className="text-slate-300">Uniform noise amplitude</span>
+                <span className="text-cyan-400 font-bold">±{noise}</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="40"
                 step="5"
+                aria-label="Noise"
                 value={noise}
                 onChange={(e) => setNoise(parseInt(e.target.value))}
                 className="w-full accent-cyan-500 cursor-pointer"
@@ -362,10 +352,10 @@ export const AugmentationLab: React.FC = () => {
           <div className="mt-4 p-3 bg-cyan-950/20 border border-cyan-800/40 rounded-xl text-xs text-slate-300 space-y-1">
             <span className="font-semibold text-cyan-300 flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-cyan-400" />
-              Generalization Benefit:
+              Compare transforms
             </span>
             <p className="text-[11px] leading-relaxed text-slate-400">
-              Applying random rotation and horizontal flipping forces the convolutional filters to learn rotation-invariant spatial features (e.g. necrotic core borders, dural tails) rather than memorizing fixed pixel coordinates.
+              Rotate or flip the image to change its geometry. Brightness changes the histogram directly. Use Reset Transforms to compare the output with the original.
             </p>
           </div>
         </div>

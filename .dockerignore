@@ -36,3 +36,5 @@ docs/
 .vscode
 .idea
 .DS_Store
+.env*
+dist-demo
