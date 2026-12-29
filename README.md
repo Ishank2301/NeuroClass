@@ -1,13 +1,16 @@
-# NeuroClass: Brain Tumor MRI Classification & Clinical PACS Diagnostic Suite
+# NeuroClass: Synthetic MRI Lab and Classification Research
+
+**[Live Demo](https://ishank2301.github.io/NeuroClass/)**
+
+The hosted React and TypeScript augmentation lab runs entirely in your browser using synthetic slices. Adjust image transformations and inspect the resulting histogram. It requires no API keys and accepts no patient data. The local application's predictions and benchmark displays are illustrative and unsuitable for clinical use. The demo excludes authentication, database access and Gemini features.
+
+With Node.js 24, run `npm ci`, `npm run lint`, then `npm run build:demo`. Preview with `npm run preview -- --outDir dist-demo` or publish the contents of `dist-demo/` to `gh-pages`. For the local Express application, review `.env.example`, configure the SQL and Firebase settings and keep `GEMINI_API_KEY` server-side. Run `npm run dev` for development or `npm run build` for the full client bundle.
 
 <p align="center">
   <img src="docs/images/neuroclass_banner.svg" alt="NeuroClass PACS Diagnostic Workstation" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Accuracy-98.40%25-06b6d4?style=for-the-badge&logo=medlineplus" alt="Accuracy 98.4%" />
-  <img src="https://img.shields.io/badge/Mean_AUC--ROC-0.996-10b981?style=for-the-badge" alt="Mean AUC 0.996" />
-  <img src="https://img.shields.io/badge/Latency-24ms-f59e0b?style=for-the-badge" alt="Latency 24ms" />
   <img src="https://img.shields.io/badge/Framework-React_18_+_Vite_6-61dafb?style=for-the-badge&logo=react" alt="React 18 Vite 6" />
   <img src="https://img.shields.io/badge/Docker-Ready-2496ed?style=for-the-badge&logo=docker" alt="Docker Ready" />
 </p>
@@ -203,7 +206,7 @@ Located in [`server/api.ts`](server/api.ts):
 
 Intracranial neoplasms account for significant mortality and morbidity in clinical neurology. Early, accurate characterization of tumor subtype directly dictates surgical margins, chemoradiation strategies, and emergency triage. 
 
-**NeuroClass** is a specialized computer-aided diagnostic (CADx) platform designed for clinical PACS environments. It classifies multi-parametric brain MRI scans into four critical categories:
+**NeuroClass** simulates a computer-aided image classification workflow. It illustrates four categories:
 
 1. **Glioma Tumor**: Infiltrative primary neuroepithelial tumors (WHO Grade II–IV) characterized by heterogeneous enhancement, necrotic cores, and extensive perifocal vasogenic edema.
 2. **Meningioma Tumor**: Typically benign, extra-axial dural-based neoplasms exhibiting strong homogeneous contrast enhancement and pathognomonic "dural tail" sign.
@@ -214,7 +217,7 @@ Intracranial neoplasms account for significant mortality and morbidity in clinic
 
 ## 📊 Diagnostic Performance & Results
 
-NeuroClass was evaluated on a benchmark test cohort of **1,311 multi-parametric clinical MRI slices** across axial, coronal, and sagittal planes (contrast-enhanced T1, T2, and FLAIR sequences).
+The illustrative dashboard data represents a cohort of **1,311 multi-parametric clinical MRI slices** across axial, coronal, and sagittal planes (contrast-enhanced T1, T2, and FLAIR sequences).
 
 ### Confusion Matrix (N = 1,311 Test Scans)
 
@@ -267,7 +270,7 @@ The One-vs-Rest (OvR) Area Under the Curve (AUC) demonstrates near-perfect discr
 - 🌡️ **Grad-CAM Visual Explainability**: Real-time Gradient-Weighted Class Activation Mapping highlighting the exact convolutional activations with customizable colormaps (*Jet, Inferno, Turbo, Viridis*) and alpha-blend slider.
 - 🩻 **Window / Level Presets**: Instant radiology windowing presets including *Brain Parenchyma (W: 80, L: 40)*, *Subdural/Stroke (W: 130, L: 50)*, *High Contrast*, and *Sobel Edge Highlighting*.
 - 🚨 **Hospital Triage Worklist**: Emergency priority stratification queue classifying incoming studies into **STAT Emergency**, **Semi-Urgent**, **Routine**, and **Normal**.
-- 📄 **Accredited Diagnostic Report Export**: Generates printable and PDF-exportable second-opinion consultation reports with patient demographics, confidence telemetry, caliper dimensions, and clinical impression.
+- 📄 **Simulated Report Export**: Generates printable and PDF-exportable second-opinion consultation reports with patient demographics, confidence telemetry, caliper dimensions, and clinical impression.
 - 🧪 **Interactive Data Augmentation Lab**: Real-time simulation of training perturbations (rotation, affine zoom, horizontal/vertical reflection, Gaussian noise) with live 256-bin pixel intensity histogram feedback.
 
 ---
@@ -278,7 +281,7 @@ NeuroClass is engineered for zero-friction deployment across modern cloud platfo
 
 ### 1. Quick Start with Local Node.js
 
-**Prerequisites**: Node.js 18+ (Node 20 or 22 recommended) and npm.
+**Prerequisites**: Node.js 24 and npm.
 
 ```bash
 # 1. Clone repository
@@ -297,7 +300,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### 2. Production Docker Deployment
 
-A multi-stage production `Dockerfile` is included that builds the optimized TypeScript bundle and serves it via Alpine Nginx with automatic gzip compression and HTTP healthcheck.
+The multi-stage `Dockerfile` builds only the synthetic image lab and serves it via Alpine Nginx with automatic gzip compression and HTTP healthcheck.
 
 ```bash
 # Build the Docker image
@@ -394,7 +397,7 @@ PORT=8080 npx tsx server/api.ts
 
 ## 🔌 Backend REST API Specification
 
-The included backend service (`server/api.ts`) provides clean JSON endpoints with full CORS headers:
+The separate `server/api.ts` mock demonstrates the response format and uses example data. It does not run a trained model.
 
 ### Endpoints Overview
 
@@ -490,7 +493,6 @@ neuroclass/
 
 ---
 
-## ⚕️ Accreditation & Clinical Disclaimer
+## ⚕️ Educational use
 
-> **INVESTIGATIONAL DEVICE FOR CLINICAL DECISION SUPPORT (CADx)**  
-> NeuroClass is designed as a second-opinion diagnostic aid for board-certified radiologists, neurologists, and neurosurgeons. All automated classifications, Grad-CAM heatmaps, and caliper measurements must be correlated with clinical history, neurological examination, biopsy histology, and multi-disciplinary tumor board review. Not intended as a sole primary diagnostic determinant.
+The application demonstrates research concepts with synthetic examples. Do not upload patient data or use these results for diagnosis, triage or treatment. Browser overlays and example reports are simulations. The example performance figures do not establish clinical validation.
