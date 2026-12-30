@@ -1,44 +1,34 @@
-# NeuroClass: Synthetic MRI Lab and Classification Research
+# NeuroClass · Validation label explorer
 
-**[Live Demo](https://ishank2301.github.io/NeuroClass/)**
+**[Live Demo](https://ishank-neuroclass.vercel.app/)** · [API health](https://ishank-neuroclass.vercel.app/api/health) · [Pages client](https://ishank2301.github.io/NeuroClass/)
 
-The hosted React and TypeScript augmentation lab runs entirely in your browser using synthetic slices. Adjust image transformations and inspect the resulting histogram. It requires no API keys and accepts no patient data. The local application's predictions and benchmark displays are illustrative and unsuitable for clinical use. The demo excludes authentication, database access and Gemini features.
+Filter and sort the distribution of four labels across 502 validation rows. The FastAPI service queries a read-only SQLite database. Percentages always use the full validation split. These counts describe the dataset. They do not measure model performance.
 
-With Node.js 24, run `npm ci`, `npm run lint`, then `npm run build:demo`. Preview with `npm run preview -- --outDir dist-demo` or publish the contents of `dist-demo/` to `gh-pages`. For the local Express application, review `.env.example`, configure the SQL and Firebase settings and keep `GEMINI_API_KEY` server-side. Run `npm run dev` for development or `npm run build` for the full client bundle.
+**Model inference is disabled.** The hosted service has no upload, image analysis, diagnosis or patient record features. No validated classifier was supplied. Only aggregate counts are included in the database.
 
-<p align="center">
-  <img src="docs/images/neuroclass_banner.svg" alt="NeuroClass PACS Diagnostic Workstation" width="100%" />
-</p>
+## Build and run
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Framework-React_18_+_Vite_6-61dafb?style=for-the-badge&logo=react" alt="React 18 Vite 6" />
-  <img src="https://img.shields.io/badge/Docker-Ready-2496ed?style=for-the-badge&logo=docker" alt="Docker Ready" />
-</p>
+Use Python 3.12 from the repository root. No environment variables or credentials are required for the explorer.
 
----
+```sh
+python -m pip install -r explorer/requirements.txt
+python explorer/build.py
+python explorer/test_explorer.py
+python -m uvicorn explorer.main:app
+```
 
-## 📋 Table of Contents
-- [Clinical Problem & Overview](#-clinical-problem--overview)
-- [📓 Jupyter Notebook & PyTorch Pipeline](#-jupyter-notebook--pytorch-pipeline)
-- [🔬 How the Classification Works](#-how-the-classification-works)
-- [Diagnostic Performance & Results](#-diagnostic-performance--results)
-  - [Confusion Matrix (N = 1,311 Scans)](#confusion-matrix-n--1311-test-scans)
-  - [ROC Curves & Multi-Class AUC](#receiver-operating-characteristic-roc-curves)
-  - [Comparative Model Benchmark](#comparative-model-benchmark)
-- [Key Radiological Features](#-key-radiological-features)
-- [Deployment Guide](#-deployment-guide)
-  - [1. Quick Start with Local Node.js](#1-quick-start-with-local-nodejs)
-  - [2. Production Docker Deployment](#2-production-docker-deployment)
-  - [3. Docker Compose Orchestration](#3-docker-compose-orchestration)
-  - [4. Vercel Deployment](#4-vercel-deployment)
-  - [5. Netlify Deployment](#5-netlify-deployment)
-  - [6. Google Cloud Run (Container)](#6-google-cloud-run-container)
-  - [7. Standalone Backend REST API Server](#7-standalone-backend-rest-api-server)
-- [Backend REST API Specification](#-backend-rest-api-specification)
-- [Repository Structure](#-repository-structure)
-- [Accreditation & Disclaimer](#-accreditation--disclaimer)
+Open [localhost](http://127.0.0.1:8000/). The builder checks the column order and requires one label per row in `dataset/valid/_classes.csv`. It rejects label totals smaller than ten. It exports only label names and counts. No image identifiers, scans or individual records are copied.
 
----
+Deploy only `explorer/main.py`, `explorer/web/`, `explorer/vercel.json`, `explorer/requirements.txt` and the generated `explorer/labels.sqlite` to Vercel with FastAPI. GitHub Pages uses just `explorer/web/` and fetches this service over HTTPS. If hosting elsewhere, adjust the Pages API origin in the HTML and the allowed origin in the Python service.
+
+- [GET /api/health](https://ishank-neuroclass.vercel.app/api/health) checks the database and reports inference availability.
+- [GET /api/labels](https://ishank-neuroclass.vercel.app/api/labels?order=name) returns the complete denominator and counts. Optional `label` filters by exact label and `order` accepts `name` or `size`.
+
+## Local research and prototype
+
+The material below describes the separate research repository and local prototype. Its simulated predictions, performance examples and overlays are illustrative and have no clinical validation. Never enter patient information. The hosted explorer excludes the legacy prediction service and synthetic demo.
+
+For local development, use Node.js 24 with `npm ci` and `npm run lint`. Review `.env.example` for the prototype's SQL and Firebase configuration. Keep `GEMINI_API_KEY` server-side. Run `npm run dev` for development or `npm run build` for the local client bundle.
 
 ## 🏗️ Clean Project Architecture & Separation of Concerns
 
@@ -277,7 +267,7 @@ The One-vs-Rest (OvR) Area Under the Curve (AUC) demonstrates near-perfect discr
 
 ## 🚀 Deployment Guide
 
-NeuroClass is engineered for zero-friction deployment across modern cloud platforms, container orchestrators, and local radiology environments.
+These instructions cover the local prototype only. Use the explorer instructions above for the live application.
 
 ### 1. Quick Start with Local Node.js
 
