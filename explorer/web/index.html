@@ -71,7 +71,7 @@ async function update() {
   find('status').textContent = 'Loading…';
   find('chart').replaceChildren();
   try {
-    const response = await fetch(api + '/api/labels?' + options);
+    const response = await fetch(api + '/api/labels?' + options, {signal: AbortSignal.timeout(15000)});
     if (!response.ok) throw new Error();
     const {total,labels} = await response.json();
     if (find('label').options.length === 1) {
@@ -90,6 +90,7 @@ async function update() {
       find('chart').append(row);
     }
     find('status').textContent = 'Showing ' + shown + ' of ' + total + ' validation rows';
+    if (!labels.length) find('status').textContent = 'No matching labels. Change the filter.';
     button.textContent = 'Apply filters';
   } catch {
     button.textContent = 'Retry';

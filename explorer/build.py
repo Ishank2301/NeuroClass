@@ -11,9 +11,14 @@ LABELS = ("Glioma", "Meningioma", "No Tumor", "Pituitary")
 def totals(stream):
     rows = csv.reader(stream, skipinitialspace=True)
     if next(rows, []) != ["filename", *LABELS]:
-        raise ValueError("Unexpected label schema")
+        raise ValueError("Unexpected label schema on line 1")
     counts = dict.fromkeys(LABELS, 0)
+    seen = set()
     for line, row in enumerate(rows, 2):
+        key = row[0].strip() if row else ""
+        if not key or key in seen:
+            raise ValueError(f"Missing or duplicate key on line {line}")
+        seen.add(key)
         flags = row[1:]
         if len(flags) != len(LABELS) or set(flags) - {"0", "1"} or flags.count("1") != 1:
             raise ValueError(f"Invalid label encoding on line {line}")
