@@ -6,6 +6,15 @@ Filter and sort the distribution of four labels across 502 validation rows. The 
 
 **Model inference is disabled.** The hosted service has no upload, image analysis, diagnosis or patient record features. No validated classifier was supplied. Only aggregate counts are included in the database.
 
+## Next-stage engineering plan
+
+[Engineering roadmap](ROADMAP.md) · Planned work in delivery order
+
+1. Validate the split and prevent private files from entering releases.
+2. Build only the aggregate explorer for production.
+3. Compare label totals and monitor query latency across releases.
+4. Add side-by-side aggregate comparisons with small-count safeguards.
+
 ## Build and run
 
 Use Python 3.12 from the repository root. No environment variables or credentials are required for the explorer.
@@ -180,17 +189,13 @@ Located in [`notebooks/Brain_Tumor_Classification_GradCAM.ipynb`](notebooks/Brai
      $$L_{\text{Grad-CAM}}^c = \text{ReLU}\left(\sum_k \alpha_k^c A^k\right)$$
   5. The normalized map is scaled, color-mapped (Jet / Turbo / Inferno), and alpha-blended over the anatomical MRI scan.
 
-### 2. The Client-Side Real-Time PACS Engine (TypeScript)
-Located in [`src/utils/mriEngine.ts`](src/utils/mriEngine.ts):
-- For instant clinical browser exploration without requiring a continuous multi-gigabyte GPU server roundtrip, the web application includes a high-fidelity client-side computer-vision engine.
-- It analyzes grayscale pixel histogram dynamics, intracranial cranial perimeter, bilateral symmetry deviation, and Sobel gradient field energy.
-- It computes anatomical lesion bounding boxes, converts pixel coordinates to calibrated metric units ($0.8\text{ mm/pixel}$ DICOM spatial calibration), and renders interactive Grad-CAM heatmaps at **60 frames per second** with real-time opacity, windowing, and caliper manipulation.
+### 2. Local image lab
 
-### 3. The Production REST API Tier (Node.js)
-Located in [`server/api.ts`](server/api.ts):
-- Provides standardized HTTP endpoints (`POST /api/predict`, `GET /api/models`, `GET /api/health`) ready to connect external hospital PACS routers or remote GPU servers running ONNX Runtime or TensorRT.
+The browser code in [mriEngine.ts](src/utils/mriEngine.ts) provides illustrative visualizations. The geometry and overlays are educational examples without clinical validation.
 
----
+### 3. Local API simulator
+
+[server/api.ts](server/api.ts) illustrates a response format with simulated results. Run it only with fictional examples. The public FastAPI explorer serves aggregate counts and has no prediction route.
 
 ## 🎯 Clinical Problem & Overview
 
@@ -205,7 +210,7 @@ Intracranial neoplasms account for significant mortality and morbidity in clinic
 
 ---
 
-## 📊 Diagnostic Performance & Results
+## 📊 Illustrative prototype metrics
 
 The illustrative dashboard data represents a cohort of **1,311 multi-parametric clinical MRI slices** across axial, coronal, and sagittal planes (contrast-enhanced T1, T2, and FLAIR sequences).
 
@@ -288,7 +293,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-### 2. Production Docker Deployment
+### 2. Local prototype container
 
 The multi-stage `Dockerfile` builds only the synthetic image lab and serves it via Alpine Nginx with automatic gzip compression and HTTP healthcheck.
 
@@ -326,18 +331,9 @@ docker compose down
 
 ---
 
-### 4. Vercel Deployment
+### 4. Vercel deployment
 
-NeuroClass includes a preconfigured `vercel.json` with SPA route rewrites and immutable asset caching.
-
-1. Install Vercel CLI: `npm install -g vercel`
-2. Run deployment:
-   ```bash
-   vercel --prod
-   ```
-   *Or connect the repository on [vercel.com](https://vercel.com) for automated continuous deployment on `git push`.*
-
----
+For the live explorer, follow [Build and run](#build-and-run) and deploy only the prepared explorer files. The root Vite configuration belongs to the separate synthetic image lab. Keep its builds separate from the production explorer.
 
 ### 5. Netlify Deployment
 
@@ -373,7 +369,7 @@ gcloud run deploy neuroclass \
 
 ### 7. Standalone Backend REST API Server
 
-For institutions requiring a headless REST API service for integration with existing hospital PACS routers or Python inference pipelines:
+For local testing of the simulated response format, use fictional inputs only.
 
 ```bash
 # Run the included TypeScript REST API server
