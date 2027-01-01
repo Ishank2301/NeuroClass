@@ -12,10 +12,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Protect the aggregate export**
 
-- [ ] Extend `explorer/build.py` to detect duplicate source keys before aggregation and reject empty or reordered columns. Keep the one-label rule and minimum of ten rows per class. Print a line number without exposing the identifier on failure.
-- [ ] Exercise `explorer/main.py` through HTTP. Check an empty result, unsupported ordering and a missing catalog. Explain that filtering preserves the full denominator. Show a retry instead of a blank chart on a 503.
+- [x] Extend `explorer/build.py` to detect duplicate source keys before aggregation and reject empty or reordered columns. Keep the one-label rule and minimum of ten rows per class. Print a line number without exposing the identifier on failure.
+- [x] Exercise `explorer/main.py` through HTTP. Check an empty result, unsupported ordering and a missing catalog. Explain that filtering preserves the full denominator. Show a retry instead of a blank chart on a 503.
 
 **Exit check** — Extend `explorer/test_explorer.py` so a bad export leaves the previous catalog untouched. The current fixture yields four totals summing to 502, and no release file contains a source identifier.
+
+**Phase 1 verification** — Validated source keys and aggregate exports. Added error handling for missing catalogs and unsupported ordering. Export checks, tests, mobile Chrome and aggregate API checks.
 
 ## Phase 2 · Production infrastructure and CI/CD
 
