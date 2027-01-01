@@ -23,10 +23,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Separate research builds from the explorer**
 
-- [ ] Keep the root `Dockerfile` and `docker-compose.yml` for the synthetic lab. Add a multi-stage Python 3.12 Dockerfile for the explorer. Mount the authorized CSV only for the build step and copy only the service, web assets, runtime dependencies and aggregate database into the final image.
-- [ ] Add an explorer service to Docker Compose and a GitHub Actions job for Ruff, `python explorer/build.py`, `python explorer/test_explorer.py` and HTTP smoke tests. Reject images, notebooks, source CSVs or trained artifacts in the runtime package.
+- [x] Keep the root `Dockerfile` and `docker-compose.yml` for the synthetic lab. Add a multi-stage Python 3.12 Dockerfile for the explorer. Mount the authorized CSV only for the build step and copy only the service, web assets, runtime dependencies and aggregate database into the final image.
+- [x] Add an explorer service to Docker Compose and a GitHub Actions job for Ruff, `python explorer/build.py`, `python explorer/test_explorer.py` and HTTP smoke tests. Reject images, notebooks, source CSVs or trained artifacts in the runtime package.
 
 **Exit check** — Before Vercel promotion check the Pages origin, `/api/health` and `/api/labels`. Confirm that prediction and raw file requests remain unavailable. Roll back the API and SQLite snapshot together if any privacy or count check fails.
+
+**Phase 2 delivery** — See [container release](README.md#container-release) for reproducible checks, deployment gates and rollback.
 
 ## Phase 3 · Observability and benchmarking
 

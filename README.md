@@ -482,3 +482,9 @@ neuroclass/
 ## ⚕️ Educational use
 
 The application demonstrates research concepts with synthetic examples. Do not upload patient data or use these results for diagnosis, triage or treatment. Browser overlays and example reports are simulations. The example performance figures do not establish clinical validation.
+
+## Container release
+
+Run `SOURCE_HASH=$(sha256sum dataset/valid/_classes.csv | cut -d" " -f1) docker compose up --build --wait explorer` from a POSIX shell in the repository root. The authorized input is a BuildKit secret at build time. The digest invalidates cached aggregates when the input changes. With a manual hash, rebuild using `docker compose build --no-cache explorer` on every change. Open http://localhost:8000/api/health. The read-only service exposes only aggregate statistics. CI checks the complete runtime file list and exercises the HTTP API.
+
+Push and pull requests run CI in GitHub Actions. To publish from the default branch, protect the production environment with reviewers, set VERCEL_TOKEN as a secret and VERCEL_ORG_ID and VERCEL_PROJECT_ID as environment variables, then manually dispatch Verify release. This builds a fresh allowlisted directory and checks Vercel preview health before production. Keep the client and SQLite catalog together. If a prediction or health probe fails, use Vercel rollback to restore the previous deployment.
