@@ -66,6 +66,13 @@ jobs:
           : "${VERCEL_ORG_ID:?}" "${VERCEL_PROJECT_ID:?}" "${VERCEL_TOKEN:?}"
           cd "$RUNNER_TEMP/release"
           npm install -g vercel@69.11.0
-          url=$(vercel deploy --yes --token "$VERCEL_TOKEN")
+          url=$(vercel deploy --yes --token "$VERCEL_TOKEN" | python -c '
+          import json, re, sys
+          raw = sys.stdin.read().strip()
+          url = json.loads(raw)["deployment"]["url"] if raw.startswith("{") else raw
+          if not isinstance(url, str) or not re.fullmatch(r"https://[a-z0-9-]+\.vercel\.app/?", url):
+              sys.exit("Invalid deployment URL")
+          print(url.rstrip("/"))
+          ')
           vercel curl /api/health --deployment "$url" --token "$VERCEL_TOKEN" -- -fsS | python -c 'import json,sys; assert isinstance(json.load(sys.stdin),dict)'
           vercel deploy --prod --yes --token "$VERCEL_TOKEN"
